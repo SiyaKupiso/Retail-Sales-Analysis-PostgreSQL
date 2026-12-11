@@ -92,7 +92,7 @@ From the repository root:
 psql -d retail_sales_analysis -f analysis.sql
 ```
 
-The script creates a staging table, imports the CSV, reports missing values, builds the clean analysis table and runs the documented queries. The `\\copy` command uses a relative path, so run it from the repository root.
+The script creates a staging table, imports the CSV, reports missing values, builds the clean analysis table and runs the documented queries. The `\copy` command uses a relative path, so run it from the repository root.
 
 ## Skills demonstrated
 
