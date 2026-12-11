@@ -1,13 +1,13 @@
-# Retail Sales Analysis | SQL Portfolio Project
+# Retail Sales Analysis | PostgreSQL & SQL Portfolio Project
 
-A SQL-based analysis of retail transactions, focused on sales performance, customer behaviour, product categories and purchasing patterns. The project demonstrates a reproducible PostgreSQL workflow: inspect source data, audit missing values, prepare an analysis-ready table and answer business questions with SQL.
+A retail transaction analysis built with **PostgreSQL** and **SQL**, focused on sales performance, customer behaviour, product categories and purchasing patterns. The project demonstrates a reproducible PostgreSQL workflow: inspect source data, audit missing values, prepare an analysis-ready table and answer business questions using SQL queries.
 
 ## Project at a glance
 
 | Item | Details |
 |---|---|
-| Database | PostgreSQL |
-| Language | SQL |
+| Database management system | PostgreSQL |
+| Query language | SQL |
 | Source records | 2,000 |
 | Analysis-ready records | 1,987 |
 | Excluded incomplete records | 13 |
@@ -44,7 +44,7 @@ The monthly “best-selling” month is defined by **total revenue**. Average tr
 
 ## Dataset and data preparation
 
-The supplied dataset contains 2,000 transaction rows across 2022 and 2023. Its original CSV header contained the misspelling `quantiy`; the portfolio copy corrects this to `quantity` so it matches the SQL schema. The values and records are otherwise retained in the project copy.
+The supplied dataset contains 2,000 transaction rows across 2022 and 2023. Its original CSV header contained the misspelling `quantiy`; the portfolio copy corrects this to `quantity` so it matches the PostgreSQL table schema. The values and records are otherwise retained in the project copy.
 
 The staging table is loaded first so missing values can be measured before filtering. Thirteen records contain at least one missing field: ten have a missing age, while three have missing quantity, price, cost and sale values. The analysis table retains 1,987 complete records. The original missing values are not imputed because there is not enough evidence to infer them reliably.
 
@@ -92,11 +92,12 @@ From the repository root:
 psql -d retail_sales_analysis -f analysis.sql
 ```
 
-The script creates a staging table, imports the CSV, reports missing values, builds the clean analysis table and runs the documented queries. The `\copy` command uses a relative path, so run it from the repository root.
+The script creates a staging table, imports the CSV, reports missing values, builds the clean analysis table and runs the documented SQL queries in PostgreSQL. The `\\copy` command uses a relative path, so run it from the repository root.
 
 ## Skills demonstrated
 
-- PostgreSQL table design and data types
+- PostgreSQL database workflow and table design
+- SQL querying in PostgreSQL
 - CSV import and staging-table workflow
 - Data-quality checks and NULL handling
 - Filtering, aggregation and grouping
