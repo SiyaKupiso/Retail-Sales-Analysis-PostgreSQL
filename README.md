@@ -1,194 +1,124 @@
-# Retail Sales Analysis SQL Project
+# Retail Sales Analysis | SQL Portfolio Project
 
-## Project Overview
+A SQL-based analysis of retail transactions, focused on sales performance, customer behaviour, product categories and purchasing patterns. The project demonstrates a reproducible PostgreSQL workflow: inspect source data, audit missing values, prepare an analysis-ready table and answer business questions with SQL.
 
-**Project Title**: Retail Sales Analysis  
-**Level**: Beginner  
-**Database**: `p1_retail_db`
+## Project at a glance
 
-This project is designed to demonstrate SQL skills and techniques typically used by data analysts to explore, clean, and analyze retail sales data. The project involves setting up a retail sales database, performing exploratory data analysis (EDA), and answering specific business questions through SQL queries. This project is ideal for those who are starting their journey in data analysis and want to build a solid foundation in SQL.
+| Item | Details |
+|---|---|
+| Database | PostgreSQL |
+| Language | SQL |
+| Source records | 2,000 |
+| Analysis-ready records | 1,987 |
+| Excluded incomplete records | 13 |
+| Date range | 1 January 2022 – 31 December 2023 |
+| Product categories | Beauty, Clothing, Electronics |
+| Distinct customers in retained data | 155 |
 
-## Objectives
+## Business questions
 
-1. **Set up a retail sales database**: Create and populate a retail sales database with the provided sales data.
-2. **Data Cleaning**: Identify and remove any records with missing or null values.
-3. **Exploratory Data Analysis (EDA)**: Perform basic exploratory data analysis to understand the dataset.
-4. **Business Analysis**: Use SQL to answer specific business questions and derive insights from the sales data.
+The analysis investigates:
 
-## Project Structure
+1. Transactions recorded on a selected date.
+2. Clothing purchases above a specified quantity during November 2022.
+3. Revenue, units sold and average transaction value by category.
+4. Average customer age by category.
+5. Transactions with a value above 1,000.
+6. Transaction volume and revenue by gender and category.
+7. Monthly revenue trends and the highest-revenue month in each year.
+8. The five highest-spending customers.
+9. Unique customers purchasing from each category.
+10. Transaction volume across morning, afternoon and evening shifts.
 
-### 1. Database Setup
+The monthly “best-selling” month is defined by **total revenue**. Average transaction value is reported separately so the two measures are not conflated.
 
-- **Database Creation**: The project starts by creating a database named `p1_retail_db`.
-- **Table Creation**: A table named `retail_sales` is created to store the sales data. The table structure includes columns for transaction ID, sale date, sale time, customer ID, gender, age, product category, quantity sold, price per unit, cost of goods sold (COGS), and total sale amount.
+## Repository structure
 
-```sql
-CREATE DATABASE p1_retail_db;
-
-CREATE TABLE retail_sales
-(
-    transactions_id INT PRIMARY KEY,
-    sale_date DATE,	
-    sale_time TIME,
-    customer_id INT,	
-    gender VARCHAR(10),
-    age INT,
-    category VARCHAR(35),
-    quantity INT,
-    price_per_unit FLOAT,	
-    cogs FLOAT,
-    total_sale FLOAT
-);
+```text
+.
+├── analysis.sql
+├── data/
+│   └── retail_sales.csv
+└── README.md
 ```
 
-### 2. Data Exploration & Cleaning
+## Dataset and data preparation
 
-- **Record Count**: Determine the total number of records in the dataset.
-- **Customer Count**: Find out how many unique customers are in the dataset.
-- **Category Count**: Identify all unique product categories in the dataset.
-- **Null Value Check**: Check for any null values in the dataset and delete records with missing data.
+The supplied dataset contains 2,000 transaction rows across 2022 and 2023. Its original CSV header contained the misspelling `quantiy`; the portfolio copy corrects this to `quantity` so it matches the SQL schema. The values and records are otherwise retained in the project copy.
 
-```sql
-SELECT COUNT(*) FROM retail_sales;
-SELECT COUNT(DISTINCT customer_id) FROM retail_sales;
-SELECT DISTINCT category FROM retail_sales;
+The staging table is loaded first so missing values can be measured before filtering. Thirteen records contain at least one missing field: ten have a missing age, while three have missing quantity, price, cost and sale values. The analysis table retains 1,987 complete records. The original missing values are not imputed because there is not enough evidence to infer them reliably.
 
-SELECT * FROM retail_sales
-WHERE 
-    sale_date IS NULL OR sale_time IS NULL OR customer_id IS NULL OR 
-    gender IS NULL OR age IS NULL OR category IS NULL OR 
-    quantity IS NULL OR price_per_unit IS NULL OR cogs IS NULL;
+## Key findings
 
-DELETE FROM retail_sales
-WHERE 
-    sale_date IS NULL OR sale_time IS NULL OR customer_id IS NULL OR 
-    gender IS NULL OR age IS NULL OR category IS NULL OR 
-    quantity IS NULL OR price_per_unit IS NULL OR cogs IS NULL;
+The following figures were calculated from the complete records in the supplied CSV:
+
+- **Total revenue:** 908,230 across 1,987 retained transactions.
+- **Average transaction value:** 457.09.
+- **Category revenue:** Electronics 311,445; Clothing 309,995; Beauty 286,790.
+- **Transaction volume:** Clothing 698; Electronics 678; Beauty 611.
+- **Customer count:** 155 distinct customers.
+- **High-value transactions:** 306 transactions exceeded 1,000.
+- **Time-of-day distribution:** Evening 1,062; Morning 548; Afternoon 377.
+- **Highest monthly revenue:** December 2022, with 71,880.
+
+These are descriptive results for this historical dataset, not forecasts or claims about current retail performance.
+
+## How to run
+
+### 1. Install PostgreSQL
+
+Install PostgreSQL and ensure the command-line client `psql` is available.
+
+### 2. Clone the repository
+
+```bash
+git clone https://github.com/SiyaKupiso/SQL_Project1_Retail-Sales-Analysis.git
+cd SQL_Project1_Retail-Sales-Analysis
 ```
 
-### 3. Data Analysis & Findings
+### 3. Create the database
 
-The following SQL queries were developed to answer specific business questions:
-
-1. **Write a SQL query to retrieve all columns for sales made on '2022-11-05**:
-```sql
-SELECT * 
-FROM retail_sales
-WHERE sale_date = '2022-11-05';
+```bash
+createdb retail_sales_analysis
 ```
 
-2. **Write a SQL query to retrieve all transactions where the category is 'Clothing' and the quantity sold is more than 4 in the month of Nov-2022**:
-```sql
-SELECT * 
-FROM retail_sales
-WHERE 
-	category = 'Clothing'
-	AND 
-	TO_CHAR (sale_date, 'YYYY-MM') = '2022-11'
-	AND quantity >= 4;
+Alternatively, create a database named `retail_sales_analysis` using pgAdmin.
+
+### 4. Run the analysis
+
+From the repository root:
+
+```bash
+psql -d retail_sales_analysis -f analysis.sql
 ```
 
-3. **Write a SQL query to calculate the total sales (total_sale) for each category.**:
-```sql
-SELECT category, COUNT (*) AS total_sales, SUM(total_sale) AS net_sales
-FROM retail_sales
-GROUP BY category;
-```
+The script creates a staging table, imports the CSV, reports missing values, builds the clean analysis table and runs the documented queries. The `\\copy` command uses a relative path, so run it from the repository root.
 
-4. **Write a SQL query to find the average age of customers who purchased items from the 'Beauty' category.**:
-```sql
-SELECT category, ROUND(AVG(age),2) AS average_age
-FROM retail_sales
-WHERE category = 'Beauty'
-GROUP BY category;
-```
+## Skills demonstrated
 
-5. **Write a SQL query to find all transactions where the total_sale is greater than 1000.**:
-```sql
-SELECT *
-FROM retail_sales
-WHERE total_sale > 1000;
-```
+- PostgreSQL table design and data types
+- CSV import and staging-table workflow
+- Data-quality checks and NULL handling
+- Filtering, aggregation and grouping
+- Date/time analysis
+- Common table expressions (CTEs)
+- Window functions (`RANK`)
+- Customer and category segmentation
+- Translating business questions into SQL queries
 
-6. **Write a SQL query to find the total number of transactions (transaction_id) made by each gender in each category.**:
-```sql
-SELECT category, gender, COUNT (*) AS total_transactions
-FROM retail_sales
-GROUP BY category, gender
-ORDER BY category;
-```
-7. **Write a SQL query to calculate the average sale for each month. Find out best selling month in each year**:
+## Limitations and next steps
 
-```sql
-SELECT *
-FROM
-    (
-    	SELECT
-    		EXTRACT (YEAR FROM sale_date) AS year,
-    		EXTRACT (MONTH FROM sale_date) AS month,
-    		AVG (total_sale) AS average_sale,
-    		RANK() OVER(PARTITION BY EXTRACT(YEAR FROM sale_date) ORDER BY AVG (total_sale) DESC) AS rank
-    		FROM retail_sales
-    		GROUP BY year, month
-    		ORDER BY year, average_sale DESC
-    ) as t1
-WHERE rank = 1;
-```
+- The dataset is historical and relatively small; findings should not be generalised to a current retail business.
+- Incomplete records are excluded rather than imputed. This can introduce bias if missingness is systematic.
+- Revenue is analysed as supplied in `total_sale`; the project does not independently validate the source's pricing or accounting definitions.
+- A useful next iteration would add a documented data dictionary, an executive dashboard and deeper cohort or repeat-purchase analysis.
 
-8. **Write a SQL query to find the top 5 customers based on the highest total sales **:
-```sql
-SELECT customer_id, SUM (total_sale) AS customer_total_sales
-FROM retail_sales
-GROUP BY customer_id
-ORDER BY SUM (total_sale) DESC
-LIMIT 5;
-```
+## Author
 
-9. **Write a SQL query to find the number of unique customers who purchased items from each category.**:
-```sql
-SELECT category, COUNT (DISTINCT customer_id) AS unique_customer
-FROM retail_sales
-GROUP BY category;
-```
+**Siyabonga Kupiso**  
+Cape Town, South Africa
 
-10. **Write a SQL query to create each shift and number of orders (Example Morning <12, Afternoon Between 12 & 17, Evening >17)**:
-```sql
-SELECT shift, COUNT (*)
-FROM
-    (
-    	SELECT *,
-    		CASE
-    			WHEN EXTRACT(HOUR FROM sale_time) < 12 THEN 'Morning'
-    			WHEN EXTRACT(HOUR FROM sale_time) BETWEEN 12 AND 17 THEN 'Afternoon'
-    			ELSE 'Evening'
-    		END as shift
-    		FROM retail_sales
-    )
-    GROUP BY shift;
-```
+- [LinkedIn](https://www.linkedin.com/in/siyabonga-kupiso)
+- [GitHub](https://github.com/SiyaKupiso)
+- [Credly](https://www.credly.com/users/siyabonga-kupiso)
 
-## Findings
-
-- **Customer Demographics**: The dataset includes customers from various age groups, with sales distributed across different categories such as Clothing and Beauty.
-- **High-Value Transactions**: Several transactions had a total sale amount greater than 1000, indicating premium purchases.
-- **Sales Trends**: Monthly analysis shows variations in sales, helping identify peak seasons.
-- **Customer Insights**: The analysis identifies the top-spending customers and the most popular product categories.
-
-## Reports
-
-- **Sales Summary**: A detailed report summarizing total sales, customer demographics, and category performance.
-- **Trend Analysis**: Insights into sales trends across different months and shifts.
-- **Customer Insights**: Reports on top customers and unique customer counts per category.
-
-## Conclusion
-
-This project serves as a comprehensive introduction to SQL for data analysts, covering database setup, data cleaning, exploratory data analysis, and business-driven SQL queries. The findings from this project can help drive business decisions by understanding sales patterns, customer behavior, and product performance.
-
-
-## Author - Siyabonga Kupiso
-email address - siyabongakupiso@gmail.com
-Cell number - 081 256 9571
-
-This project is part of my portfolio, showcasing the SQL skills essential for data analyst roles. If you have any questions, feedback, or would like to collaborate, feel free to get in touch!
-
-Thank you for your support, and I look forward to connecting with you!
