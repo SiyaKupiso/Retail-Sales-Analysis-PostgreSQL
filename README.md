@@ -72,8 +72,8 @@ Install PostgreSQL and ensure the command-line client `psql` is available.
 ### 2. Clone the repository
 
 ```bash
-git clone https://github.com/SiyaKupiso/SQL_Project1_Retail-Sales-Analysis.git
-cd SQL_Project1_Retail-Sales-Analysis
+git clone https://github.com/SiyaKupiso/Retail-Sales-Analysis-PostgreSQL.git
+cd Retail-Sales-Analysis-PostgreSQL
 ```
 
 ### 3. Create the database
